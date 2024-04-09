@@ -8,7 +8,7 @@ interface TransactionSettingsStore {
 }
 
 export const useTransactionSettingsStore = create<TransactionSettingsStore>((set, get) => ({
-  slippage: 12,
+  slippage: 0.5,
   deadline: 20,
 
   setSlippage: (slippage) => set({ slippage }),
