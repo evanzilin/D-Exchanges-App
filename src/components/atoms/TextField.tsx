@@ -28,7 +28,7 @@ export default function TextField({
     <div>
       <p
         className={clsx(
-          "text-14 font-bold mb-1 flex items-center gap-1",
+          "text-16 font-bold mb-1 flex items-center gap-1",
           props.disabled && "opacity-50",
         )}
       >
