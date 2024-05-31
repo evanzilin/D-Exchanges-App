@@ -32,7 +32,6 @@ export default function useDeposit({
   amountToCheck: bigint | null;
 }) {
   const [status, setStatus] = useState(AllowanceStatus.INITIAL);
-  const [withdrawStatus, setWithdrawStatus] = useState(AllowanceStatus.INITIAL);
 
   const { address } = useAccount();
 
@@ -156,95 +155,6 @@ export default function useDeposit({
     addRecentTransaction,
   ]);
 
-  const writeTokenWithdraw = useCallback(async () => {
-    if (
-      !currentDeposit?.data ||
-      !contractAddress ||
-      !token ||
-      !walletClient ||
-      !address ||
-      !chainId ||
-      !publicClient
-    ) {
-      return;
-    }
-    const amountToWithdraw = currentDeposit.data as bigint;
-
-    setWithdrawStatus(AllowanceStatus.PENDING);
-
-    if (!token) return;
-    try {
-      const params = {
-        account: address as Address,
-        abi: NONFUNGIBLE_POSITION_MANAGER_ABI,
-        functionName: "withdraw" as "withdraw",
-        address: contractAddress,
-        args: [token.address1 as Address, address as Address, amountToWithdraw] as [
-          Address,
-          Address,
-          bigint,
-        ],
-      };
-
-      const estimatedGas = await publicClient.estimateContractGas(params);
-
-      const { request } = await publicClient.simulateContract({
-        ...params,
-        gas: estimatedGas + BigInt(30000),
-      });
-      const hash = await walletClient.writeContract(request);
-
-      const nonce = await publicClient.getTransactionCount({
-        address,
-        blockTag: "pending",
-      });
-
-      addRecentTransaction(
-        {
-          hash,
-          nonce,
-          chainId,
-          gas: {
-            model: GasFeeModel.EIP1559,
-            gas: (estimatedGas + BigInt(30000)).toString(),
-            maxFeePerGas: undefined,
-            maxPriorityFeePerGas: undefined,
-          },
-          params: {
-            ...stringifyObject(params),
-            abi: [getAbiItem({ name: "withdraw", abi: NONFUNGIBLE_POSITION_MANAGER_ABI })],
-          },
-          title: {
-            symbol: token.symbol!,
-            template: RecentTransactionTitleTemplate.WITHDRAW,
-            amount: formatUnits(amountToWithdraw, token.decimals),
-            logoURI: token?.logoURI || "/tokens/placeholder.svg",
-          },
-        },
-        address,
-      );
-
-      if (hash) {
-        setWithdrawStatus(AllowanceStatus.LOADING);
-        await publicClient.waitForTransactionReceipt({ hash });
-        setWithdrawStatus(AllowanceStatus.SUCCESS);
-      }
-    } catch (e) {
-      console.log(e);
-      setWithdrawStatus(AllowanceStatus.INITIAL);
-      addToast("Unexpected error, please contact support", "error");
-    }
-  }, [
-    currentDeposit.data,
-    contractAddress,
-    token,
-    walletClient,
-    address,
-    chainId,
-    publicClient,
-    addRecentTransaction,
-  ]);
-
   const [estimatedGas, setEstimatedGas] = useState(null as null | bigint);
   useEffect(() => {
     IIFE(async () => {
@@ -272,9 +182,7 @@ export default function useDeposit({
         const estimatedGas = await publicClient.estimateContractGas(params);
         setEstimatedGas(estimatedGas);
       } catch (error) {
-        console.error("~ estimatedGas ~ error:", error);
-        console.log("🚀 ~ IIFE ~ params:", params);
-
+        console.warn("🚀 ~ useDeposit ~ estimatedGas ~ error:", error, "params:", params);
         setEstimatedGas(null);
       }
     });
@@ -283,11 +191,9 @@ export default function useDeposit({
   return {
     isDeposited,
     status,
-    withdrawStatus,
     isLoading: status === AllowanceStatus.LOADING,
     isPending: status === AllowanceStatus.PENDING,
     writeTokenDeposit,
-    writeTokenWithdraw,
     currentDeposit: currentDeposit.data as bigint,
     estimatedGas,
   };
