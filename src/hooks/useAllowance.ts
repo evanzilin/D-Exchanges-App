@@ -35,7 +35,6 @@ export default function useAllowance({
   amountToCheck: bigint | null;
 }) {
   const [status, setStatus] = useState(AllowanceStatus.INITIAL);
-  const [revokeStatus, setRevokeStatus] = useState(AllowanceStatus.INITIAL);
 
   const { address, chainId } = useAccount();
   const publicClient = usePublicClient();
@@ -82,25 +81,6 @@ export default function useAllowance({
 
     return false;
   }, [amountToCheck, currentAllowanceData, token]);
-
-  // const { data: simulateData } = useSimulateContract({
-  //   address: tokenAddress,
-  //   abi: ERC20_ABI,
-  //   functionName: "approve",
-  //   args: [
-  //     contractAddress!,
-  //     amountToCheck!
-  //   ],
-  //   query: {
-  //     enabled: Boolean(amountToCheck) && Boolean(contractAddress)
-  //   }
-  //   // cacheTime: 0,
-  // });
-
-  // const {
-  //   data: approvingData,
-  //   writeContract: writeTokenApprove
-  // } = useWriteContract();
 
   const writeTokenApprove = useCallback(async () => {
     if (
@@ -195,79 +175,6 @@ export default function useAllowance({
     addRecentTransaction,
   ]);
 
-  const writeTokenRevoke = useCallback(async () => {
-    const amountToRevoke = BigInt(0);
-    if (!contractAddress || !token || !walletClient || !address || !chainId || !publicClient) {
-      return;
-    }
-
-    setRevokeStatus(AllowanceStatus.PENDING);
-
-    const params: {
-      address: Address;
-      account: Address;
-      abi: Abi;
-      functionName: "approve";
-      args: [Address, bigint];
-    } = {
-      address: token.address0 as Address,
-      account: address,
-      abi: ERC20_ABI,
-      functionName: "approve",
-      args: [contractAddress!, amountToRevoke!],
-    };
-
-    try {
-      const estimatedGas = await publicClient.estimateContractGas(params);
-
-      const { request } = await publicClient.simulateContract({
-        ...params,
-        gas: estimatedGas + BigInt(30000),
-      });
-      const hash = await walletClient.writeContract(request);
-
-      const nonce = await publicClient.getTransactionCount({
-        address,
-        blockTag: "pending",
-      });
-
-      addRecentTransaction(
-        {
-          hash,
-          nonce,
-          chainId,
-          gas: {
-            model: GasFeeModel.EIP1559,
-            gas: (estimatedGas + BigInt(30000)).toString(),
-            maxFeePerGas: undefined,
-            maxPriorityFeePerGas: undefined,
-          },
-          params: {
-            ...stringifyObject(params),
-            abi: [getAbiItem({ name: "approve", abi: ERC20_ABI })],
-          },
-          title: {
-            symbol: token.symbol!,
-            template: RecentTransactionTitleTemplate.APPROVE,
-            amount: formatUnits(amountToRevoke, token.decimals),
-            logoURI: token?.logoURI || "/tokens/placeholder.svg",
-          },
-        },
-        address,
-      );
-
-      if (hash) {
-        setRevokeStatus(AllowanceStatus.LOADING);
-        await publicClient.waitForTransactionReceipt({ hash });
-        setRevokeStatus(AllowanceStatus.SUCCESS);
-      }
-    } catch (e) {
-      console.log(e);
-      setStatus(AllowanceStatus.INITIAL);
-      addToast("Unexpected error, please contact support", "error");
-    }
-  }, [contractAddress, token, walletClient, address, chainId, publicClient, addRecentTransaction]);
-
   const [estimatedGas, setEstimatedGas] = useState(null as null | bigint);
   useEffect(() => {
     IIFE(async () => {
@@ -301,7 +208,7 @@ export default function useAllowance({
         const estimatedGas = await publicClient.estimateContractGas(params);
         setEstimatedGas(estimatedGas);
       } catch (error) {
-        console.error("~ estimatedGas ~ error:", error);
+        console.warn("🚀 ~ useAllowance ~ estimatedGas ~ error:", error, "params:", params);
         setEstimatedGas(null);
       }
     });
@@ -310,11 +217,9 @@ export default function useAllowance({
   return {
     isAllowed,
     status,
-    revokeStatus,
     isLoading: status === AllowanceStatus.LOADING,
     isPending: status === AllowanceStatus.PENDING,
     writeTokenApprove,
-    writeTokenRevoke,
     currentAllowance: currentAllowanceData,
     estimatedGas,
   };
