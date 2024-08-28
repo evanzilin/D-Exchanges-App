@@ -125,8 +125,6 @@ function SwapRow({
 }) {
   const t = useTranslations("Swap");
 
-  console.log(isPending);
-
   return (
     <div className="grid grid-cols-[32px_1fr_1fr] gap-2 h-10">
       <div className="flex items-center h-full">
@@ -193,8 +191,6 @@ function SwapActionButton() {
 
   const { handleSwap } = useSwap();
 
-  const { errorType } = useSwapStatusStore();
-
   const {
     isPendingApprove,
     isLoadingApprove,
@@ -206,7 +202,7 @@ function SwapActionButton() {
     isRevertedApprove,
   } = useSwapStatus();
 
-  const { swapHash, approveHash } = useSwapStatusStore();
+  const { swapHash, approveHash, errorType } = useSwapStatusStore();
 
   if (!tokenA || !tokenB) {
     return (
