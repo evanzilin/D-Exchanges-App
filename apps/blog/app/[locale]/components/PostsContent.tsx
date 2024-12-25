@@ -1,8 +1,8 @@
 import React, { useMemo } from "react";
 
-import LatestPosts from "@/app/[locale]/blog/components/LatestPosts";
-import Posts from "@/app/[locale]/blog/components/Posts";
-import { ContentType, Post } from "@/app/[locale]/blog/types/Post";
+import LatestPosts from "@/app/[locale]/components/LatestPosts";
+import Posts from "@/app/[locale]/components/Posts";
+import { ContentType, Post } from "@/app/[locale]/types/Post";
 import Preloader from "@/components/atoms/Preloader";
 
 export default function PostsContent({

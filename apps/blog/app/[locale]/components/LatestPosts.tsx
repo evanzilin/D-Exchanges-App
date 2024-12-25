@@ -2,8 +2,8 @@ import clsx from "clsx";
 import Image from "next/image";
 import React, { useEffect, useMemo, useState } from "react";
 
-import { CategoryTag, YoutubeTag } from "@/app/[locale]/blog/components/PostTag";
-import { Post } from "@/app/[locale]/blog/types/Post";
+import { CategoryTag, YoutubeTag } from "@/app/[locale]/components/PostTag";
+import { Post } from "@/app/[locale]/types/Post";
 import { Link } from "@/i18n/routing";
 
 export default function LatestPosts({ posts }: { posts: [Post, Post, Post, Post] }) {
@@ -24,7 +24,7 @@ export default function LatestPosts({ posts }: { posts: [Post, Post, Post, Post]
       <h2 className="text-20 md:text-32 mb-4 md:mb-5">Latest news</h2>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[6fr_4fr] xl:grid-cols-[7fr_4fr] gap-5">
         <Link
-          href={`/blog/${latestPost.id}?slug=${latestPost.slug}`}
+          href={`/${latestPost.id}?slug=${latestPost.slug}`}
           className={clsx("flex flex-col cursor-pointer", !isTouchDevice && "group")}
         >
           <div className="w-full flex-grow relative aspect-[16/9] md:aspect-[unset]">
@@ -54,7 +54,7 @@ export default function LatestPosts({ posts }: { posts: [Post, Post, Post, Post]
           {posts.slice(1).map((post) => {
             return (
               <Link
-                href={`/blog/${post.id}?slug=${post.slug}`}
+                href={`/${post.id}?slug=${post.slug}`}
                 key={post.id}
                 className={clsx("flex max-md:flex-col cursor-pointer", !isTouchDevice && "group")}
               >

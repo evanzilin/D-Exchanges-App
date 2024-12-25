@@ -2,7 +2,7 @@ import DOMPurify from "isomorphic-dompurify";
 import Image from "next/image";
 import { PropsWithChildren } from "react";
 
-import { PostDetails } from "@/app/[locale]/blog/types/Post";
+import { PostDetails } from "@/app/[locale]/types/Post";
 import Container from "@/components/atoms/Container";
 import Svg from "@/components/atoms/Svg";
 import { Link, locales } from "@/i18n/routing";
@@ -85,7 +85,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
       <PostContainer>
         <div className="flex justify-between my-4 md:my-10 flex-wrap gap-y-2 ">
           <Link
-            href="/blog"
+            href="/"
             className="flex items-center gap-2 text-secondary-text py-2 hocus:text-green-hover duration-200 font-medium"
           >
             <Svg iconName="back" />
@@ -93,7 +93,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
           </Link>
 
           <div className="flex gap-3">
-            {post.tags.map((tag) => {
+            {post.tags?.map((tag: string | undefined) => {
               return (
                 <div
                   key={tag}
@@ -139,15 +139,15 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
         <h1 className="mb-2 md:mb-5 text-24 md:text-32">{post.title}</h1>
         <p className="text-16 md:text-20 mb-8 md:mb-[60px]">{post.description}</p>
       </PostContainer>
-      {!post.links[0]?.link && (
+      {!post.links?.[0]?.link && (
         <Container>
           <div className="w-full relative min-h-[203px] md:min-h-[400px] mb-8 md:mb-[60px]">
             <Image
               className="xl:rounded-3"
               objectFit="cover"
               layout="fill"
-              src={post.thumbnail.link}
-              alt={post.thumbnail.alt}
+              src={post.thumbnail?.link}
+              alt={post.thumbnail?.alt}
             />
           </div>
         </Container>

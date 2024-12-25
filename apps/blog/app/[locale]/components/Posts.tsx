@@ -2,8 +2,8 @@ import clsx from "clsx";
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
 
-import { CategoryTag, YoutubeTag } from "@/app/[locale]/blog/components/PostTag";
-import { Post } from "@/app/[locale]/blog/types/Post";
+import { CategoryTag, YoutubeTag } from "@/app/[locale]/components/PostTag";
+import { Post } from "@/app/[locale]/types/Post";
 import { Link } from "@/i18n/routing";
 
 export default function Posts({ posts }: { posts: Post[] }) {
@@ -20,7 +20,7 @@ export default function Posts({ posts }: { posts: Post[] }) {
       {posts.map((post) => {
         return (
           <Link
-            href={`/blog/${post.id}?slug=${post.slug}`}
+            href={`/${post.id}?slug=${post.slug}`}
             key={post.id}
             className={clsx("flex flex-col cursor-pointer", !isTouchDevice && "group")}
           >
