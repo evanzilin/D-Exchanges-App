@@ -506,20 +506,29 @@ export default function ConfirmSwapDialog() {
 
     return "0.00";
   }, [baseFee, gasPriceSettings]);
+  const isConversion = useMemo(() => tokenB && tokenA?.equals(tokenB), [tokenA, tokenB]);
 
   useEffect(() => {
-    if (isSuccessSwap && !isOpen) {
+    if (isSuccessSwap && !isOpen && !isConversion) {
       resetAmounts();
     }
-  }, [isSuccessSwap, resetAmounts, isOpen]);
+  }, [isSuccessSwap, resetAmounts, isOpen, isConversion]);
 
   useEffect(() => {
-    if ((isSuccessSwap || isRevertedSwap || isRevertedApprove) && !isOpen) {
+    if ((isSuccessSwap || isRevertedSwap || isRevertedApprove) && !isOpen && !isConversion) {
       setTimeout(() => {
         setSwapStatus(SwapStatus.INITIAL);
       }, 400);
     }
-  }, [isOpen, isRevertedApprove, isRevertedSwap, isSuccessSwap, setSwapStatus, swapStatus]);
+  }, [
+    isConversion,
+    isOpen,
+    isRevertedApprove,
+    isRevertedSwap,
+    isSuccessSwap,
+    setSwapStatus,
+    swapStatus,
+  ]);
 
   const [isEditApproveActive, setEditApproveActive] = useState(false);
 
