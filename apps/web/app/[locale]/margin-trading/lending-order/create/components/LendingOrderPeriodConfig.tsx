@@ -27,6 +27,7 @@ export default function LendingOrderPeriodConfig({
   setValues: (values: LendingOrderPeriod) => void;
   errors?: LendingOrderPeriodErrors;
 }) {
+  console.log(values);
   return (
     <div className="bg-tertiary-bg rounded-3 py-4 px-5 mb-4">
       <InputLabel label="Period type" />
