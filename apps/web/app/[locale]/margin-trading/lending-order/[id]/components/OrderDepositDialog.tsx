@@ -1,3 +1,4 @@
+import ExternalTextLink from "@repo/ui/external-text-link";
 import Tooltip from "@repo/ui/tooltip";
 import clsx from "clsx";
 import React, { useEffect, useState } from "react";
@@ -9,10 +10,13 @@ import {
   OrderDepositStatus,
   useDepositOrderStatusStore,
 } from "@/app/[locale]/margin-trading/lending-order/[id]/stores/useDepositOrderStatusStore";
+import { CreateOrderStatus } from "@/app/[locale]/margin-trading/lending-order/create/stores/useCreateOrderStatusStore";
 import { ReadonlyTokenAmountCard } from "@/app/[locale]/swap/components/ConfirmConvertDialog";
 import DialogHeader from "@/components/atoms/DialogHeader";
 import DrawerDialog from "@/components/atoms/DrawerDialog";
+import EmptyStateIcon from "@/components/atoms/EmptyStateIcon";
 import Input from "@/components/atoms/Input";
+import Svg from "@/components/atoms/Svg";
 import { InputLabel } from "@/components/atoms/TextField";
 import Button, { ButtonColor, ButtonSize } from "@/components/buttons/Button";
 import OperationStepRow, {
@@ -49,29 +53,31 @@ function getApproveTextMap(tokenSymbol: string): Record<OperationStepStatus, str
   };
 }
 
-const depositOrderSteps: OperationStepConfig[] = [
-  {
-    iconName: "done",
-    pending: OrderDepositStatus.PENDING_APPROVE,
-    loading: OrderDepositStatus.LOADING_APPROVE,
-    error: OrderDepositStatus.ERROR_APPROVE,
-    textMap: getApproveTextMap("DAI"),
-  },
-  {
-    iconName: "deposit",
-    pending: OrderDepositStatus.PENDING_DEPOSIT,
-    loading: OrderDepositStatus.LOADING_DEPOSIT,
-    error: OrderDepositStatus.ERROR_DEPOSIT,
-    textMap: {
-      [OperationStepStatus.IDLE]: "Deposit funds",
-      [OperationStepStatus.AWAITING_SIGNATURE]: "Deposit funds",
-      [OperationStepStatus.LOADING]: "Executing deposit",
-      [OperationStepStatus.STEP_COMPLETED]: "Deposited funds",
-      [OperationStepStatus.STEP_FAILED]: "Failed to deposit funds",
-      [OperationStepStatus.OPERATION_COMPLETED]: "Deposited funds",
+function composeDepositOrderSteps(symbol: string = "Unknown"): OperationStepConfig[] {
+  return [
+    {
+      iconName: "done",
+      pending: OrderDepositStatus.PENDING_APPROVE,
+      loading: OrderDepositStatus.LOADING_APPROVE,
+      error: OrderDepositStatus.ERROR_APPROVE,
+      textMap: getApproveTextMap(symbol),
     },
-  },
-];
+    {
+      iconName: "deposit",
+      pending: OrderDepositStatus.PENDING_DEPOSIT,
+      loading: OrderDepositStatus.LOADING_DEPOSIT,
+      error: OrderDepositStatus.ERROR_DEPOSIT,
+      textMap: {
+        [OperationStepStatus.IDLE]: "Deposit funds",
+        [OperationStepStatus.AWAITING_SIGNATURE]: "Deposit funds",
+        [OperationStepStatus.LOADING]: "Executing deposit",
+        [OperationStepStatus.STEP_COMPLETED]: "Deposited funds",
+        [OperationStepStatus.STEP_FAILED]: "Failed to deposit funds",
+        [OperationStepStatus.OPERATION_COMPLETED]: "Deposited funds",
+      },
+    },
+  ];
+}
 
 function OrderDepositActionButton({
   orderId,
@@ -95,7 +101,7 @@ function OrderDepositActionButton({
   if (status !== OrderDepositStatus.INITIAL) {
     return (
       <OperationRows>
-        {depositOrderSteps.map((step, index) => (
+        {composeDepositOrderSteps(order.baseAsset.symbol).map((step, index) => (
           <OperationStepRow
             key={index}
             iconName={step.iconName}
@@ -103,7 +109,11 @@ function OrderDepositActionButton({
             statusTextMap={step.textMap}
             status={operationStatusToStepStatus({
               currentStatus: status,
-              orderedSteps: depositOrderSteps.flatMap((s) => [s.pending, s.loading, s.error]),
+              orderedSteps: composeDepositOrderSteps(order.baseAsset.symbol).flatMap((s) => [
+                s.pending,
+                s.loading,
+                s.error,
+              ]),
               stepIndex: index,
               pendingStep: step.pending,
               loadingStep: step.loading,
@@ -147,14 +157,6 @@ export default function OrderDepositDialog({
   const [amountToApprove, setAmountToApprove] = useState("");
 
   const [isAmountToApproveModified, setAmountToApproveModified] = useState(false);
-  // useEffect(() => {
-  //   if (
-  //     parseUnits(amountToApprove, order.baseAsset.decimals) <
-  //     parseUnits(amountToDeposit, order.baseAsset.decimals)
-  //   ) {
-  //     setAmountToApprove(amountToDeposit);
-  //   }
-  // }, [amountToApprove, amountToDeposit, order.baseAsset.decimals]);
 
   useEffect(() => {
     if (
@@ -317,13 +319,47 @@ export default function OrderDepositDialog({
           </>
         ) : (
           <>
-            <ReadonlyTokenAmountCard
-              token={undefined}
-              amount={"12"}
-              amountUSD={""}
-              standard={Standard.ERC223}
-              title={"Deposit amount"}
-            />
+            {status === OrderDepositStatus.SUCCESS ||
+            status === OrderDepositStatus.ERROR_DEPOSIT ||
+            status === OrderDepositStatus.ERROR_APPROVE ? (
+              <div className="pb-1">
+                <div className="mx-auto w-[80px] h-[80px] flex items-center justify-center relative mb-5">
+                  {(status === OrderDepositStatus.ERROR_DEPOSIT ||
+                    status === OrderDepositStatus.ERROR_APPROVE) && (
+                    <EmptyStateIcon iconName="warning" />
+                  )}
+
+                  {status === OrderDepositStatus.SUCCESS && (
+                    <>
+                      <div className="w-[54px] h-[54px] rounded-full border-[7px] blur-[8px] opacity-80 border-green" />
+                      <Svg
+                        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-green"
+                        iconName={"success"}
+                        size={65}
+                      />
+                    </>
+                  )}
+                </div>
+
+                {status === OrderDepositStatus.SUCCESS && (
+                  <div>
+                    <h2 className="text-center mb-1 font-bold text-20 ">Successfully deposited</h2>
+                    <p className="text-center mb-1">
+                      {amountToDeposit} {order.baseAsset.symbol}
+                    </p>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <ReadonlyTokenAmountCard
+                token={order.baseAsset}
+                amount={amountToDeposit}
+                amountUSD={"0"}
+                standard={Standard.ERC20}
+                title={"Deposit amount"}
+              />
+            )}
+
             <div className="h-px bg-secondary-border my-4" />
           </>
         )}
