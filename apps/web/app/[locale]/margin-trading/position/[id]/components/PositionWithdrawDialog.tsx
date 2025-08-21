@@ -129,11 +129,11 @@ export default function PositionWithdrawDialog({
         setStatus(PositionWithdrawStatus.INITIAL);
       }, 400);
     }
-  }, [isOpen, setStatus, status]);
+  }, [isFinalStatus, isOpen, setStatus]);
 
   return (
     <DrawerDialog isOpen={isOpen} setIsOpen={setIsOpen}>
-      <DialogHeader onClose={() => setIsOpen(false)} title="Deposit" />
+      <DialogHeader onClose={() => setIsOpen(false)} title="Withdraw" />
       <div className="w-[600px] card-spacing-x card-spacing-b">
         {isInitialStatus && (
           <>
